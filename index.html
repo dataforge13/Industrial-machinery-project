@@ -1,293 +1,364 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Industrial Guard AI | Digital Twin</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <meta name="theme-color" content="#080f1c">
+
+    <meta name="description"
+        content="Industrial Guard AI - AI-powered predictive maintenance and industrial machinery monitoring system.">
+
+    <title>Industrial Guard AI | Predictive Maintenance</title>
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}">
 </head>
-<script src="{{ url_for('static', filename='script.js') }}"></script>
+
 <body>
 
-<div class="app">
+    <!-- NAVIGATION BAR -->
 
-    <aside class="sidebar">
-        <div class="brand">
-            <div class="brand-icon">IG</div>
-            <div>
-                <h2>INDUSTRIAL</h2>
-                <span>GUARD AI</span>
-            </div>
+    <header class="navbar">
+
+        <div class="logo">
+            ⚙ INDUSTRIAL GUARD <span>AI</span>
         </div>
 
-        <div class="side-label">WORKSPACE</div>
-        <a class="nav active" href="#overview">▦ Dashboard</a>
-        <a class="nav" href="#machine">⚙ Machine Twin</a>
-        <a class="nav" href="#sensors">⌁ Sensor Analytics</a>
-        <a class="nav" href="#prediction">✧ AI Prediction</a>
-
-        <div class="sidebar-bottom">
-            <div class="connection-dot"></div>
-            <span>Frontend Preview</span>
-            <small>Backend connection pending</small>
+        <div class="system-status">
+            <span class="dot"></span>
+            AI SYSTEM ONLINE
         </div>
-    </aside>
 
-    <main class="content">
+    </header>
 
-        <header class="topbar">
+
+    <!-- MAIN DASHBOARD -->
+
+    <main class="container">
+
+
+        <!-- HERO SECTION -->
+
+        <section class="hero">
+
             <div>
-                <p class="eyebrow">INDUSTRIAL INTELLIGENCE PLATFORM</p>
-                <h1>Predictive Maintenance</h1>
-                <p class="subheading">Monitor machine health. Predict potential failures.</p>
+
+                <p class="eyebrow">
+                    INTELLIGENT INDUSTRIAL MONITORING
+                </p>
+
+                <h1>
+                    Predict. Prevent.<br>
+                    <span>Protect.</span>
+                </h1>
+
+                <p class="description">
+                    AI-powered predictive maintenance for smarter
+                    industrial machinery monitoring.
+                </p>
+
             </div>
 
-            <div class="top-right">
-                <div class="live-tag"><span></span> SYSTEM DASHBOARD</div>
-                <div class="profile">IG</div>
-            </div>
-        </header>
-
-        <section class="overview" id="overview">
-            <div class="overview-card">
-                <span>MONITORED MACHINE</span>
-                <h2 id="overviewMachine">M001</h2>
-                <p>Selected machine</p>
+            <div class="hero-icon">
+                ⚙
             </div>
 
-            <div class="overview-card">
-                <span>AI MODEL</span>
-                <h2>Predictive AI</h2>
-                <p>Experimental model</p>
-            </div>
-
-            <div class="overview-card">
-                <span>MONITORING MODE</span>
-                <h2>Manual Input</h2>
-                <p>Sensor data entry</p>
-            </div>
-
-            <div class="overview-card">
-                <span>LAST ANALYSIS</span>
-                <h2 id="lastAnalysis">Not started</h2>
-                <p>Current session</p>
-            </div>
         </section>
 
-        <section class="machine-layout" id="machine">
 
-            <div class="panel machine-panel">
-                <div class="panel-heading">
-                    <div>
-                        <p class="eyebrow">DIGITAL TWIN VISUALIZATION</p>
-                        <h2>Industrial Machine</h2>
-                    </div>
-                    <span class="tag">3D STYLE VIEW</span>
-                </div>
+        <!-- MACHINE ANALYSIS AND AI PREDICTION -->
 
-                <div class="machine-scene">
-                    <div class="orbit orbit-one"></div>
-                    <div class="orbit orbit-two"></div>
-                    <div class="machine-glow"></div>
+        <section class="dashboard-grid">
 
-                    <div class="machine">
-                        <div class="machine-top"></div>
-                        <div class="machine-body">
-                            <div class="machine-screen">
-                                <span>INDUSTRIAL</span>
-                                <strong>AI</strong>
-                                <small>MONITORING</small>
-                            </div>
-                            <div class="machine-vent"></div>
-                            <div class="machine-light"></div>
-                        </div>
-                        <div class="machine-base"></div>
-                        <div class="machine-foot left-foot"></div>
-                        <div class="machine-foot right-foot"></div>
-                        <div class="machine-wheel">
-                            <div class="wheel-inner"></div>
-                        </div>
-                    </div>
 
-                    <div class="machine-label label-top">
-                        <span class="pulse"></span> SENSOR ACTIVE
-                    </div>
-                    <div class="machine-label label-bottom">
-                        DIGITAL TWIN / M001
-                    </div>
-                </div>
+            <!-- MACHINE SENSOR INPUT -->
 
-                <div class="machine-footer">
-                    <div><span class="mini-dot"></span> Machine visualization</div>
-                    <div>Illustrative model</div>
-                </div>
-            </div>
+            <div class="card machine-card">
 
-            <div class="panel sensor-panel" id="sensors">
-                <div class="panel-heading">
-                    <div>
-                        <p class="eyebrow">MACHINE PARAMETERS</p>
-                        <h2>Sensor Inputs</h2>
-                    </div>
-                    <span class="tag">INPUT</span>
-                </div>
+                <h2>Machine Analysis</h2>
 
-                <form id="sensorForm">
+                <p class="subtext">
+                    Enter machine sensor readings to analyze
+                    potential failure.
+                </p>
 
-                    <label for="machineId">Machine ID</label>
-                    <input id="machineId" value="M001" required>
-
-                    <label for="machineType">Machine Type</label>
-                    <select id="machineType">
-                        <option value="L">Type L</option>
-                        <option value="M" selected>Type M</option>
-                        <option value="H">Type H</option>
-                    </select>
+                <form id="predictionForm">
 
                     <div class="input-grid">
+
                         <div>
-                            <label for="air">Air Temperature (K)</label>
-                            <input id="air" type="number" value="300" required>
+                            <label for="metric1">Metric 1</label>
+                            <input type="number" step="any"
+                                id="metric1" name="metric1"
+                                value="215630672" required>
                         </div>
+
                         <div>
-                            <label for="process">Process Temperature (K)</label>
-                            <input id="process" type="number" value="310" required>
+                            <label for="metric2">Metric 2</label>
+                            <input type="number" step="any"
+                                id="metric2" name="metric2"
+                                value="55" required>
                         </div>
+
                         <div>
-                            <label for="speed">Rotational Speed (rpm)</label>
-                            <input id="speed" type="number" value="1500" required>
+                            <label for="metric3">Metric 3</label>
+                            <input type="number" step="any"
+                                id="metric3" name="metric3"
+                                value="0" required>
                         </div>
+
                         <div>
-                            <label for="torque">Torque (Nm)</label>
-                            <input id="torque" type="number" value="40" required>
+                            <label for="metric4">Metric 4</label>
+                            <input type="number" step="any"
+                                id="metric4" name="metric4"
+                                value="52" required>
                         </div>
-                        <div class="full-width">
-                            <label for="wear">Tool Wear (min)</label>
-                            <input id="wear" type="number" value="120" required>
+
+                        <div>
+                            <label for="metric5">Metric 5</label>
+                            <input type="number" step="any"
+                                id="metric5" name="metric5"
+                                value="6" required>
                         </div>
+
+                        <div>
+                            <label for="metric6">Metric 6</label>
+                            <input type="number" step="any"
+                                id="metric6" name="metric6"
+                                value="407438" required>
+                        </div>
+
+                        <div>
+                            <label for="metric7">Metric 7</label>
+                            <input type="number" step="any"
+                                id="metric7" name="metric7"
+                                value="0" required>
+                        </div>
+
+                        <div>
+                            <label for="metric8">Metric 8</label>
+                            <input type="number" step="any"
+                                id="metric8" name="metric8"
+                                value="0" required>
+                        </div>
+
+                        <div>
+                            <label for="metric9">Metric 9</label>
+                            <input type="number" step="any"
+                                id="metric9" name="metric9"
+                                value="7" required>
+                        </div>
+
                     </div>
 
-                    <button type="submit" id="predictBtn">
-                        <span>✧</span> ANALYZE MACHINE
+                    <button type="submit" id="analyzeButton">
+                        ANALYZE MACHINE →
                     </button>
+
                 </form>
-            </div>
-        </section>
 
-        <section class="analytics-grid">
-            <div class="panel chart-panel">
-                <div class="panel-heading">
-                    <div>
-                        <p class="eyebrow">VISUAL MONITORING</p>
-                        <h2>Sensor Activity</h2>
-                    </div>
-                    <span class="tag">ILLUSTRATIVE</span>
-                </div>
-
-                <div class="chart-legend">
-                    <span><i class="legend-cyan"></i> Sensor signal</span>
-                    <span>Sample visualization</span>
-                </div>
-
-                <div class="chart">
-                    <div class="chart-y">
-                        <span>100</span>
-                        <span>75</span>
-                        <span>50</span>
-                        <span>25</span>
-                        <span>0</span>
-                    </div>
-                    <div class="chart-area">
-                        <div class="chart-grid"></div>
-                        <svg viewBox="0 0 600 180" preserveAspectRatio="none">
-                            <defs>
-                                <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="0%" stop-color="#38d9d0" stop-opacity=".35"/>
-                                    <stop offset="100%" stop-color="#38d9d0" stop-opacity="0"/>
-                                </linearGradient>
-                            </defs>
-                            <path class="chart-fill"
-                                d="M0 125 L50 110 L100 120 L150 75 L200 90 L250 55 L300 85 L350 48 L400 65 L450 35 L500 60 L550 28 L600 45 L600 180 L0 180 Z"/>
-                            <path class="chart-line"
-                                d="M0 125 L50 110 L100 120 L150 75 L200 90 L250 55 L300 85 L350 48 L400 65 L450 35 L500 60 L550 28 L600 45"/>
-                        </svg>
-                        <div class="chart-x">
-                            <span>01</span><span>02</span><span>03</span>
-                            <span>04</span><span>05</span><span>06</span>
-                        </div>
-                    </div>
-                </div>
             </div>
 
-            <div class="panel prediction-panel" id="prediction">
-                <div class="panel-heading">
-                    <div>
-                        <p class="eyebrow">ARTIFICIAL INTELLIGENCE</p>
-                        <h2>Prediction Center</h2>
-                    </div>
-                    <span class="ai-icon">✧</span>
-                </div>
 
-                <div class="prediction-display" id="result">
-                    <div class="result-symbol">✧</div>
+            <!-- AI PREDICTION RESULT -->
+
+            <div class="card result-card">
+
+                <h2>AI Prediction Report</h2>
+
+                <p class="subtext">
+                    Machine condition assessment
+                </p>
+
+                <div id="result" class="result-placeholder">
+
+                    <div class="result-icon">
+                        ◉
+                    </div>
+
                     <h3>Awaiting Analysis</h3>
-                    <p>Enter machine sensor readings and select Analyze Machine to request a prediction.</p>
+
+                    <p>
+                        Enter sensor readings and click Analyze Machine
+                        to generate an AI prediction.
+                    </p>
+
                 </div>
 
-                <div class="prediction-note">
-                    <span>ⓘ</span>
-                    Predictions are experimental and require engineering verification.
-                </div>
             </div>
+
         </section>
+
+
+        <!-- AI FEATURES -->
+
+        <section class="info-grid">
+
+            <div class="info-card">
+
+                <span>🧠</span>
+
+                <h3>Machine Learning</h3>
+
+                <p>
+                    Random Forest failure prediction model.
+                </p>
+
+            </div>
+
+            <div class="info-card">
+
+                <span>📊</span>
+
+                <h3>Sensor Analysis</h3>
+
+                <p>
+                    Analysis of nine machine sensor metrics.
+                </p>
+
+            </div>
+
+            <div class="info-card">
+
+                <span>🛠</span>
+
+                <h3>Maintenance Intelligence</h3>
+
+                <p>
+                    AI-generated maintenance recommendations.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- MACHINE PREDICTION ANALYTICS -->
+
+        <section class="card analytics-card">
+
+            <h2>Machine Prediction Analytics</h2>
+
+            <p class="subtext">
+                Overview of high-risk and lower-risk
+                machine predictions.
+            </p>
+
+            <div class="chart-container">
+
+                <canvas id="predictionChart"></canvas>
+
+            </div>
+
+            <p id="chartMessage" class="subtext">
+                Loading prediction analytics...
+            </p>
+
+        </section>
+
+
+        <!-- CSV DATASET ANALYTICS -->
+
+        <section class="card analytics-card">
+
+            <h2>Dataset Intelligence & Analytics</h2>
+
+            <p class="subtext">
+                Visual analysis of the industrial predictive
+                maintenance dataset.
+            </p>
+
+
+            <!-- DATASET STATISTICS -->
+
+            <div class="csv-stats-grid">
+
+                <div class="info-card">
+                    <span>📁</span>
+                    <h3>Total Records</h3>
+                    <p id="csvTotal">--</p>
+                </div>
+
+                <div class="info-card">
+                    <span>✅</span>
+                    <h3>Normal Records</h3>
+                    <p id="csvNormal">--</p>
+                </div>
+
+                <div class="info-card">
+                    <span>⚠️</span>
+                    <h3>Failure Records</h3>
+                    <p id="csvFailure">--</p>
+                </div>
+
+                <div class="info-card">
+                    <span>🏭</span>
+                    <h3>Total Machines</h3>
+                    <p id="csvMachines">--</p>
+                </div>
+
+            </div>
+
+
+            <!-- DATASET CHARTS -->
+
+            <div class="csv-charts-grid">
+
+                <div class="csv-chart-container">
+
+                    <h3>Normal vs Failure Distribution</h3>
+
+                    <canvas id="csvPieChart"></canvas>
+
+                </div>
+
+
+                <div class="csv-chart-container">
+
+                    <h3>Top Machines by Failures</h3>
+
+                    <canvas id="csvBarChart"></canvas>
+
+                </div>
+
+
+                <div class="csv-chart-container">
+
+                    <h3>Monthly Failure Trend</h3>
+
+                    <canvas id="csvTrendChart"></canvas>
+
+                </div>
+
+            </div>
+
+
+            <p id="csvStatus">
+                Loading dataset analytics...
+            </p>
+
+        </section>
+
+
+        <!-- FOOTER -->
 
         <footer>
-            INDUSTRIAL GUARD AI <span>•</span> PREDICTIVE MAINTENANCE PLATFORM
+
+            INDUSTRIAL GUARD AI
+            <span>·</span>
+            PREDICTIVE MAINTENANCE SYSTEM
+
         </footer>
 
     </main>
-</div>
 
-<section class="analytics">
-    <h2>Industrial Analytics Dashboard</h2>
 
-    <div class="stats-grid">
-        <div class="stat-card">
-            <h3>Total Predictions</h3>
-            <p id="totalPredictions">0</p>
-        </div>
-        <div class="stat-card">
-            <h3>High Risk Machines</h3>
-            <p id="highRisk">0</p>
-        </div>
-    </div>
+    <!-- FRONTEND JAVASCRIPT -->
 
-    <div class="chart-grid">
-        <div class="chart-card">
-            <h3>Machine Risk Distribution</h3>
-            <canvas id="riskChart"></canvas>
-        </div>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
 
-        <div class="chart-card">
-            <h3>Prediction Status</h3>
-            <canvas id="statusChart"></canvas>
-        </div>
-
-        <div class="chart-card">
-            <h3>Machine Comparison</h3>
-            <canvas id="machineChart"></canvas>
-        </div>
-
-        <div class="chart-card">
-            <h3>Prediction History</h3>
-            <canvas id="trendChart"></canvas>
-        </div>
-    </div>
-
-    <button onclick="loadDashboard()">Refresh Analytics</button>
-</section>
-<script src="script.js"></script>
 </body>
+
 </html>

@@ -1,232 +1,134 @@
-
-# ==========================================
+# ============================================================
 # INDUSTRIAL GUARD AI
-# Data Preprocessing and Validation
-# ==========================================
+# DATA PREPROCESSING MODULE
+# ============================================================
 
-import math
 import pandas as pd
+import numpy as np
 
+# ------------------------------------------------------------
+# 1. DATASET CONFIGURATION
+# ------------------------------------------------------------
 
 FEATURE_COLUMNS = [
-    "Type",
-    "Air temperature [K]",
-    "Process temperature [K]",
-    "Rotational speed [rpm]",
-    "Torque [Nm]",
-    "Tool wear [min]"
+    "metric1",
+    "metric2",
+    "metric3",
+    "metric4",
+    "metric5",
+    "metric6",
+    "metric7",
+    "metric8",
+    "metric9"
 ]
 
-
-NUMERIC_COLUMNS = [
-    "Air temperature [K]",
-    "Process temperature [K]",
-    "Rotational speed [rpm]",
-    "Torque [Nm]",
-    "Tool wear [min]"
-]
+TARGET_COLUMN = "failure"
 
 
-# ------------------------------------------
-# 1. Validate incoming sensor data
-# ------------------------------------------
+# ------------------------------------------------------------
+# 2. VALIDATE DATASET
+# ------------------------------------------------------------
 
-def validate_input(sensor_data):
+def validate_dataset_columns(data):
 
-    if not isinstance(sensor_data, dict):
-        raise ValueError("Input must be a dictionary.")
+    required_columns = FEATURE_COLUMNS + [TARGET_COLUMN]
 
     missing_columns = [
-        col for col in FEATURE_COLUMNS
-        if col not in sensor_data
+        col for col in required_columns
+        if col not in data.columns
     ]
 
     if missing_columns:
         raise ValueError(
-            f"Missing sensor values: {missing_columns}"
-        )
-
-    cleaned_data = {}
-
-    # Validate machine type
-    machine_type = str(
-        sensor_data["Type"]
-    ).strip().upper()
-
-    if machine_type not in ["L", "M", "H"]:
-        raise ValueError(
-            "Machine type must be L, M or H."
-        )
-
-    cleaned_data["Type"] = machine_type
-
-    # Validate numerical sensor readings
-    for column in NUMERIC_COLUMNS:
-
-        try:
-            value = float(sensor_data[column])
-
-        except (ValueError, TypeError):
-            raise ValueError(
-                f"{column} must be a valid number."
-            )
-
-        if not math.isfinite(value):
-            raise ValueError(
-                f"{column} must be finite."
-            )
-
-        cleaned_data[column] = value
-
-    # Basic physical validity checks
-    if cleaned_data["Air temperature [K]"] <= 0:
-        raise ValueError(
-            "Air temperature must be positive."
-        )
-
-    if cleaned_data["Process temperature [K]"] <= 0:
-        raise ValueError(
-            "Process temperature must be positive."
-        )
-
-    if cleaned_data["Rotational speed [rpm]"] <= 0:
-        raise ValueError(
-            "Rotational speed must be positive."
-        )
-
-    if cleaned_data["Torque [Nm]"] < 0:
-        raise ValueError(
-            "Torque cannot be negative."
-        )
-
-    if cleaned_data["Tool wear [min]"] < 0:
-        raise ValueError(
-            "Tool wear cannot be negative."
-        )
-
-    return cleaned_data
-
-
-# ------------------------------------------
-# 2. Convert data into DataFrame
-# ------------------------------------------
-
-def prepare_sensor_data(sensor_data):
-
-    cleaned_data = validate_input(sensor_data)
-
-    dataframe = pd.DataFrame(
-        [cleaned_data],
-        columns=FEATURE_COLUMNS
-    )
-
-    return dataframe
-
-
-# ------------------------------------------
-# 3. Validate dataset columns
-# ------------------------------------------
-
-def validate_dataset_columns(dataframe):
-
-    if dataframe.empty:
-        raise ValueError("Dataset is empty.")
-
-    missing_columns = [
-        col for col in FEATURE_COLUMNS
-        if col not in dataframe.columns
-    ]
-
-    if missing_columns:
-        raise ValueError(
-            f"Dataset is missing columns: {missing_columns}"
+            f"Missing dataset columns: {missing_columns}"
         )
 
     return True
 
 
-# ------------------------------------------
-# 4. Clean dataset
-# ------------------------------------------
+# ------------------------------------------------------------
+# 3. CLEAN DATASET
+# ------------------------------------------------------------
 
-def clean_dataset(dataframe):
+def clean_dataset(data):
 
-    validate_dataset_columns(dataframe)
+    data = data.copy()
 
-    dataframe = dataframe.copy()
+    validate_dataset_columns(data)
 
-    dataframe = dataframe.drop_duplicates()
-
-    for column in NUMERIC_COLUMNS:
-
-        dataframe[column] = pd.to_numeric(
-            dataframe[column],
+    # Convert sensor metrics into numeric values
+    for col in FEATURE_COLUMNS:
+        data[col] = pd.to_numeric(
+            data[col],
             errors="coerce"
         )
 
-    dataframe["Type"] = (
-        dataframe["Type"]
-        .astype("string")
-        .str.strip()
-        .str.upper()
+    data[TARGET_COLUMN] = pd.to_numeric(
+        data[TARGET_COLUMN],
+        errors="coerce"
     )
 
-    dataframe = dataframe.dropna(
-        subset=FEATURE_COLUMNS
+    # Remove invalid and missing values
+    data = data.replace(
+        [np.inf, -np.inf],
+        np.nan
     )
 
-    dataframe = dataframe[
-        dataframe["Type"].isin(["L", "M", "H"])
+    data = data.dropna(
+        subset=FEATURE_COLUMNS + [TARGET_COLUMN]
+    )
+
+    # Failure must be binary: 0 or 1
+    data = data[
+        data[TARGET_COLUMN].isin([0, 1])
     ]
 
-    dataframe = dataframe[
-        dataframe[NUMERIC_COLUMNS].gt(0).all(axis=1)
-        & (dataframe["Torque [Nm]"] >= 0)
-        & (dataframe["Tool wear [min]"] >= 0)
+    # Remove duplicate records
+    data = data.drop_duplicates()
+
+    data[TARGET_COLUMN] = data[TARGET_COLUMN].astype(int)
+
+    return data.reset_index(drop=True)
+
+
+# ------------------------------------------------------------
+# 4. PREPARE SENSOR INPUT FOR PREDICTION
+# ------------------------------------------------------------
+
+def prepare_sensor_data(sensor_data):
+
+    if not isinstance(sensor_data, dict):
+        raise ValueError("Sensor input must be a JSON object.")
+
+    missing = [
+        col for col in FEATURE_COLUMNS
+        if col not in sensor_data
     ]
 
-    if dataframe.empty:
+    if missing:
         raise ValueError(
-            "No valid records remain after cleaning."
+            f"Missing sensor values: {missing}"
         )
 
-    return dataframe
+    values = {}
 
+    for col in FEATURE_COLUMNS:
 
-# ------------------------------------------
-# 5. Standalone testing
-# ------------------------------------------
+        try:
+            value = float(sensor_data[col])
+        except (TypeError, ValueError):
+            raise ValueError(
+                f"{col} must be a valid number."
+            )
 
-if __name__ == "__main__":
+        if not np.isfinite(value):
+            raise ValueError(
+                f"{col} must be finite."
+            )
 
-    sample_data = {
+        values[col] = value
 
-        "Type": "M",
-
-        "Air temperature [K]": 300,
-
-        "Process temperature [K]": 310,
-
-        "Rotational speed [rpm]": 1500,
-
-        "Torque [Nm]": 40,
-
-        "Tool wear [min]": 120
-
-    }
-
-    try:
-
-        result = prepare_sensor_data(sample_data)
-
-        print("\nDATA VALIDATION SUCCESSFUL")
-
-        print("\nCleaned Sensor Data:")
-
-        print(result.to_string(index=False))
-
-        print("\nAll sensor inputs are valid.")
-
-    except ValueError as error:
-
-        print("\nVALIDATION ERROR:", error)
+    return pd.DataFrame(
+        [values],
+        columns=FEATURE_COLUMNS
+    )

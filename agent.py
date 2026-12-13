@@ -1,191 +1,115 @@
-
-# ==========================================
+# ============================================================
 # INDUSTRIAL GUARD AI
-# Intelligent Maintenance Recommendation Agent
-# ==========================================
+# AI MAINTENANCE AGENT
+# ============================================================
 
-from datetime import datetime
+from pathlib import Path
+import joblib
 
+from preprocessing import prepare_sensor_data
+
+
+# ============================================================
+# 1. PROJECT PATHS
+# ============================================================
+
+BASE_DIR = Path(__file__).resolve().parent
+
+MODEL_PATH = BASE_DIR / "models" / "failure_model.joblib"
+
+
+# ============================================================
+# 2. MAINTENANCE AGENT
+# ============================================================
 
 class MaintenanceAgent:
 
     def __init__(self):
-        self.agent_name = "Industrial Guard AI"
-        self.version = "1.0"
 
-    # --------------------------------------
-    # 1. Analyse machine sensor readings
-    # --------------------------------------
-
-    def analyse_sensors(self, sensor_data):
-
-        alerts = []
-
-        air_temp = float(
-            sensor_data["Air temperature [K]"]
-        )
-
-        process_temp = float(
-            sensor_data["Process temperature [K]"]
-        )
-
-        rpm = float(
-            sensor_data["Rotational speed [rpm]"]
-        )
-
-        torque = float(
-            sensor_data["Torque [Nm]"]
-        )
-
-        tool_wear = float(
-            sensor_data["Tool wear [min]"]
-        )
-
-        # Illustrative screening rules only.
-        # Replace thresholds with validated machine limits.
-
-        if process_temp - air_temp > 12:
-            alerts.append({
-                "sensor": "Temperature",
-                "severity": "Medium",
-                "message": "Large temperature difference detected."
-            })
-
-        if rpm < 1200 or rpm > 2500:
-            alerts.append({
-                "sensor": "Rotational Speed",
-                "severity": "Medium",
-                "message": "Speed is outside the configured screening range."
-            })
-
-        if torque > 55:
-            alerts.append({
-                "sensor": "Torque",
-                "severity": "Medium",
-                "message": "Elevated torque reading detected."
-            })
-
-        if tool_wear > 180:
-            alerts.append({
-                "sensor": "Tool Wear",
-                "severity": "Medium",
-                "message": "Elevated tool wear reading detected."
-            })
-
-        return alerts
-
-    # --------------------------------------
-    # 2. Determine machine risk level
-    # --------------------------------------
-
-    def calculate_risk(self, failure_probability):
-
-        probability = float(failure_probability)
-
-        if not 0 <= probability <= 1:
-            raise ValueError(
-                "Failure probability must be between 0 and 1."
+        if not MODEL_PATH.exists():
+            raise FileNotFoundError(
+                "Trained model not found. Run python train_model.py first."
             )
 
-        if probability >= 0.60:
-            return "HIGH"
+        # Load trained model
+        self.artifact = joblib.load(MODEL_PATH)
 
-        elif probability >= 0.25:
-            return "MEDIUM"
+        self.model = self.artifact["pipeline"]
 
-        return "LOW"
+        self.threshold = self.artifact["threshold"]
 
-    # --------------------------------------
-    # 3. Generate maintenance recommendation
-    # --------------------------------------
+        self.features = self.artifact["features"]
 
-    def generate_recommendation(self, risk_level, alerts):
+        print("Industrial Guard AI Agent initialized!")
+        print("Failure threshold:", self.threshold)
 
-        if risk_level == "HIGH":
+    # ========================================================
+    # 3. PREDICT MACHINE FAILURE
+    # ========================================================
+
+    def predict(self, sensor_data):
+
+        # Validate sensor input
+        input_data = prepare_sensor_data(sensor_data)
+
+        # Generate failure probability
+        probability = float(
+            self.model.predict_proba(input_data)[0][1]
+        )
+
+        # Classify machine condition
+        if probability >= self.threshold:
+
+            status = "HIGH RISK"
 
             recommendation = (
-                "Prioritise a qualified maintenance inspection. "
-                "Verify sensor readings and review machine condition."
-            )
-
-        elif risk_level == "MEDIUM" or alerts:
-
-            recommendation = (
-                "Schedule a maintenance inspection. "
-                "Review unusual sensor readings and operating conditions."
+                "Potential failure detected. "
+                "Arrange an inspection by a qualified maintenance technician."
             )
 
         else:
 
+            status = "LOWER PREDICTED RISK"
+
             recommendation = (
-                "No elevated risk identified by the current model. "
+                "No failure alert at the current threshold. "
                 "Continue routine monitoring and scheduled maintenance."
             )
 
-        return recommendation
+        # Return prediction
+        return {
 
-    # --------------------------------------
-    # 4. Generate complete machine report
-    # --------------------------------------
+            "failure_probability": round(probability * 100, 2),
 
-    def generate_report(
-        self,
-        machine_id,
-        sensor_data,
-        failure_probability,
-        prediction
-    ):
+            "risk_level": status,
 
-        alerts = self.analyse_sensors(sensor_data)
-
-        risk_level = self.calculate_risk(
-            failure_probability
-        )
-
-        recommendation = self.generate_recommendation(
-            risk_level,
-            alerts
-        )
-
-        report = {
-
-            "agent": self.agent_name,
-
-            "version": self.version,
-
-            "machine_id": machine_id,
-
-            "timestamp": datetime.now().isoformat(),
-
-            "failure_prediction": int(prediction),
-
-            "failure_score_percent": round(
-                float(failure_probability) * 100, 2
+            "prediction": int(
+                probability >= self.threshold
             ),
 
-            "risk_level": risk_level,
+            "threshold": round(self.threshold, 6),
 
-            "sensor_alerts": alerts,
+            "recommendation": recommendation,
 
-            "alert_count": len(alerts),
-
-            "maintenance_recommendation": recommendation,
-
-            "human_review_required": True,
-
-            "disclaimer": (
-                "This is a decision-support prediction, "
-                "not a confirmed mechanical diagnosis."
+            "message": (
+                "This is an experimental prediction, "
+                "not a guarantee of machine safety."
             )
 
         }
 
-        return report
+    # ========================================================
+    # 4. ANALYZE ALIAS
+    # ========================================================
+
+    def analyze(self, sensor_data):
+
+        return self.predict(sensor_data)
 
 
-# ==========================================
-# 5. Standalone testing
-# ==========================================
+# ============================================================
+# 5. TEST AGENT
+# ============================================================
 
 if __name__ == "__main__":
 
@@ -193,32 +117,23 @@ if __name__ == "__main__":
 
     sample_sensor_data = {
 
-        "Air temperature [K]": 300,
-
-        "Process temperature [K]": 310,
-
-        "Rotational speed [rpm]": 1500,
-
-        "Torque [Nm]": 40,
-
-        "Tool wear [min]": 120
+        "metric1": 215630672,
+        "metric2": 55,
+        "metric3": 0,
+        "metric4": 52,
+        "metric5": 6,
+        "metric6": 407438,
+        "metric7": 0,
+        "metric8": 0,
+        "metric9": 7
 
     }
 
-    result = agent.generate_report(
+    result = agent.predict(sample_sensor_data)
 
-        machine_id="M001",
+    print("\nAI MAINTENANCE REPORT")
+    print("======================")
 
-        sensor_data=sample_sensor_data,
+    for key, value in result.items():
 
-        failure_probability=0.35,
-
-        prediction=0
-
-    )
-
-    import json
-
-    print(
-        json.dumps(result, indent=4)
-    )
+        print(f"{key}: {value}")

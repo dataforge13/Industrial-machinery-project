@@ -1,112 +1,158 @@
+# ============================================================
+# INDUSTRIAL GUARD AI
+# SQLITE DATABASE
+# ============================================================
+
 import sqlite3
 from pathlib import Path
+from datetime import datetime
 
-DB_PATH = Path(__file__).resolve().parent / "industrial_guard.db"
 
+# DATABASE LOCATION
+
+BASE_DIR = Path(__file__).resolve().parent
+
+DATABASE_PATH = BASE_DIR / "industrial_guard.db"
+
+
+# ============================================================
+# DATABASE CONNECTION
+# ============================================================
 
 def get_connection():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
 
+    connection = sqlite3.connect(DATABASE_PATH)
+
+    connection.row_factory = sqlite3.Row
+
+    return connection
+
+
+# ============================================================
+# CREATE DATABASE TABLE
+# ============================================================
 
 def initialize_database():
-    schema_path = Path(__file__).resolve().parent / "schema.sql"
 
-    with get_connection() as conn:
-        conn.executescript(schema_path.read_text(encoding="utf-8"))
+    connection = get_connection()
+
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS predictions (
+
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+            machine_id TEXT NOT NULL,
+
+            failure_probability REAL NOT NULL,
+
+            risk_level TEXT NOT NULL,
+
+            prediction INTEGER NOT NULL,
+
+            threshold REAL NOT NULL,
+
+            recommendation TEXT NOT NULL,
+
+            created_at TEXT NOT NULL
+
+        )
+    """)
+
+    connection.commit()
+
+    connection.close()
+
+    print("Industrial Guard AI database initialized!")
 
 
-def save_prediction(
-    machine_id,
-    machine_type,
-    probability,
-    risk_level,
-    status,
-    recommendation
-):
-    with get_connection() as conn:
-        conn.execute(
-            """
-            INSERT INTO machines (machine_id, machine_type)
-            VALUES (?, ?)
-            ON CONFLICT(machine_id)
-            DO UPDATE SET machine_type = excluded.machine_type
-            """,
-            (machine_id, machine_type)
+# ============================================================
+# SAVE MACHINE PREDICTION
+# ============================================================
+
+def save_prediction(machine_id, result):
+
+    connection = get_connection()
+
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        INSERT INTO predictions (
+
+            machine_id,
+            failure_probability,
+            risk_level,
+            prediction,
+            threshold,
+            recommendation,
+            created_at
+
         )
 
-        conn.execute(
-            """
-            INSERT INTO prediction_history
-            (machine_id, failure_probability, risk_level,
-             predicted_status, recommendation)
-            VALUES (?, ?, ?, ?, ?)
-            """,
-            (
-                machine_id,
-                probability,
-                risk_level,
-                status,
-                recommendation
-            )
-        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (
+
+        machine_id,
+
+        result["failure_probability"],
+
+        result["risk_level"],
+
+        result["prediction"],
+
+        result["threshold"],
+
+        result["recommendation"],
+
+        datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    ))
+
+    connection.commit()
+
+    connection.close()
 
 
-def get_dashboard_stats():
-    with get_connection() as conn:
-        total = conn.execute(
-            "SELECT COUNT(*) FROM prediction_history"
-        ).fetchone()[0]
+# ============================================================
+# GET PREDICTION HISTORY
+# ============================================================
 
-        risks = conn.execute(
-            """
-            SELECT risk_level, COUNT(*) AS total
-            FROM prediction_history
-            GROUP BY risk_level
-            """
-        ).fetchall()
+def get_prediction_history():
 
-        statuses = conn.execute(
-            """
-            SELECT predicted_status, COUNT(*) AS total
-            FROM prediction_history
-            GROUP BY predicted_status
-            """
-        ).fetchall()
+    connection = get_connection()
 
-        machines = conn.execute(
-            """
-            SELECT machine_id, COUNT(*) AS total
-            FROM prediction_history
-            GROUP BY machine_id
-            ORDER BY total DESC
-            LIMIT 10
-            """
-        ).fetchall()
+    cursor = connection.cursor()
 
-        trends = conn.execute(
-            """
-            SELECT DATE(created_at) AS day, COUNT(*) AS total
-            FROM prediction_history
-            GROUP BY DATE(created_at)
-            ORDER BY day
-            LIMIT 30
-            """
-        ).fetchall()
+    cursor.execute("""
+        SELECT *
+        FROM predictions
+        ORDER BY id DESC
+    """)
 
-    return {
-        "total_predictions": total,
-        "risk_distribution": {
-            row["risk_level"]: row["total"] for row in risks
-        },
-        "status_distribution": {
-            row["predicted_status"]: row["total"] for row in statuses
-        },
-        "machine_comparison": [
-            dict(row) for row in machines
-        ],
-        "prediction_trend": [
-            dict(row) for row in trends
-        ]
-    }
+    records = cursor.fetchall()
+
+    connection.close()
+
+    return [dict(record) for record in records]
+
+
+# ============================================================
+# GET TOTAL PREDICTIONS
+# ============================================================
+
+def get_total_predictions():
+
+    connection = get_connection()
+
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        SELECT COUNT(*) FROM predictions
+    """)
+
+    total = cursor.fetchone()[0]
+
+    connection.close()
+
+    return total
